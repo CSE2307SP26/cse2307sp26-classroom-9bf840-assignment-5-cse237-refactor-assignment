@@ -1,153 +1,166 @@
 import java.awt.Color;
 import java.awt.event.KeyEvent;
-
 import edu.princeton.cs.introcs.StdDraw;
 
 public class Game {
 
-	public static void main(String[] args) {
-		double lv = 0.005;
-		double uv = 0.01;
-		int b = 3;
-		double r = 0.025;
-		int s = 0;
-		int hs = 0;
-		double px = 0.5;
-		double py = 0.5;
-		double ps = 0.01;
-		double[] bx = new double[b];
-		double[] bY = new double[b];
-		double[] bxv = new double[b];
-		double[] bYv = new double[b];
-		
-		for(int i = 0; i < b; i++) {
-			bx[i] = Math.random();
-			bY[i] = Math.random();
-			bxv[i] = Math.random() * (uv - lv) + lv;
-			bYv[i] = Math.random() * (uv - lv) + lv;
+	// Game state class to hold all game variables
+	public static class GameState {
+		int ballCount;
+		double[] ballX, ballY, ballXVelocity, ballYVelocity;
+		int score;
+		long scoreTimer, difficultyTimer;
+		double playerX, playerY;
+		int highScore;
+	}
+
+	// Initialize game state
+	public static void initialize(GameState state, int initialBallCount, double initialPositions, double lowerVelocity, double upperVelocity) {
+		state.ballCount = initialBallCount;
+		state.ballX = new double[state.ballCount];
+		state.ballY = new double[state.ballCount];
+		state.ballXVelocity = new double[state.ballCount];
+		state.ballYVelocity = new double[state.ballCount];
+		state.score = 0;
+		state.scoreTimer = System.currentTimeMillis();
+		state.difficultyTimer = System.currentTimeMillis();
+		state.playerX = initialPositions;
+		state.playerY = initialPositions;
+		for(int i = 0; i < state.ballCount; i++) {
+			state.ballX[i] = Math.random();
+			state.ballY[i] = Math.random();
+			state.ballXVelocity[i] = Math.random() * (upperVelocity - lowerVelocity) + lowerVelocity;
+			state.ballYVelocity[i] = Math.random() * (upperVelocity - lowerVelocity) + lowerVelocity;
 		}
+	}
+
+	public static void main(String[] args) {
+		double lowerVelocity = 0.005;
+		double upperVelocity = 0.01;
+		double radius = 0.025;
+		double playerSpeed = 0.01;
+		// new variables for magic numbers
+		double canvasSize = 1.0;
+		int scoreInterval = 1000;
+		int difficultyInterval = 10000;
+		int pauseInterval = 10;
+		int initialBallCount = 3;
+		double initialPositions = 0.5;
 		
+		GameState state = new GameState();
+		initialize(state, initialBallCount, initialPositions, lowerVelocity, upperVelocity);
 		StdDraw.enableDoubleBuffering();
 		
-		long st = System.currentTimeMillis();
-		long dt = System.currentTimeMillis();
-		
+		// Main game loop
 		while (true) {
 			
 			StdDraw.clear();
-			boolean c = false;
-			for(int i = 0; i < b; i++) {
+			boolean gameEnded = false;
+			for(int i = 0; i < state.ballCount; i++) {
 				
 			
-				bx[i] = bx[i] + bxv[i];
-				bY[i] = bY[i] + bYv[i];
-				if(bx[i] + r > 1 || bx[i] - r < 0) { 
-					bxv[i] = -bxv[i];
+				state.ballX[i] = state.ballX[i] + state.ballXVelocity[i];
+				state.ballY[i] = state.ballY[i] + state.ballYVelocity[i];
+				if(state.ballX[i] + radius > canvasSize || state.ballX[i] - radius < 0) { 
+					state.ballXVelocity[i] = -state.ballXVelocity[i];
 				}
-				if(bY[i] + r > 1 || bY[i] - r < 0) { 
-					bYv[i] = -bYv[i];
+				if(state.ballY[i] + radius > canvasSize || state.ballY[i] - radius < 0) { 
+					state.ballYVelocity[i] = -state.ballYVelocity[i];
 				}
-				for(int j = 0; j < b; j++) {
+				for(int j = 0; j < state.ballCount; j++) {
 					if(i != j) {
-						double d = Math.sqrt(Math.pow(bx[i] - bx[j], 2) + Math.pow(bY[i] - bY[j], 2));
-						if(d < 2 * r) {
-							bxv[i] = -bxv[i];
-							bYv[i] = -bYv[i];
+						double distance = Math.sqrt(Math.pow(state.ballX[i] - state.ballX[j], 2) + Math.pow(state.ballY[i] - state.ballY[j], 2));
+						if(distance < 2 * radius) {
+							state.ballXVelocity[i] = -state.ballXVelocity[i];
+							state.ballYVelocity[i] = -state.ballYVelocity[i];
 						}
 					}
 				}
 				
-				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2));
-				if(d < 2 * r) {
-					c = true;
+				double playerDistance = Math.sqrt(Math.pow(state.ballX[i] - state.playerX, 2) + Math.pow(state.ballY[i] - state.playerY, 2));
+				if(playerDistance < 2 * radius) {
+					gameEnded = true;
 				}
 			}
 			
-			if(c) {
-				b = 3;
-				for(int i = 0; i < b; i++) {
-					bx[i] = Math.random();
-					bY[i] = Math.random();
-					bxv[i] = Math.random() * (uv - lv) + lv;
-					bYv[i] = Math.random() * (uv - lv) + lv;
-					s = 0;
-					st = System.currentTimeMillis();
-					dt = System.currentTimeMillis();
-					px = 0.5;
-					py = 0.5;
-				}
-				
-				
+			if(gameEnded) {
+				initialize(state, initialBallCount, initialPositions, lowerVelocity, upperVelocity);
 			}
 			
+			// Player movement
 			if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-				py = py + ps;
+				state.playerY = state.playerY + playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-				py = py - ps;
+				state.playerY = state.playerY - playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-				px = px - ps;
+				state.playerX = state.playerX - playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-				px = px + ps;
+				state.playerX = state.playerX + playerSpeed;
 			}
 			
-			if(px > 1) {
-				px = 1;
+			// Boundary checking for player
+			if(state.playerX > 1) {
+				state.playerX = 1;
 			}
-			if(px < 0) {
-				px = 0;
+			if(state.playerX < 0) {
+				state.playerX = 0;
 			}
-			if(py > 1) {
-				py = 1;
+			if(state.playerY > 1) {
+				state.playerY = 1;
 			}
-			if(py < 0) {
-				py = 0;
+			if(state.playerY < 0) {
+				state.playerY = 0;
 			}
 			
+			// Score and difficulty
 			long now = System.currentTimeMillis();
-			if(now > st + 1000) {
-				s++;
-				if(s > hs) {
-					hs = s;
+			if(now > state.scoreTimer + scoreInterval) {
+				state.score++;
+				if(state.score > state.highScore) {
+					state.highScore = state.score;
 				}
-				st = now;
+				state.scoreTimer = now;
 			}
 			
-			if(now > dt + 10000) {
-				b++;
-				double[] ballXnew = new double[b];
-				double[] ballYnew = new double[b];
-				double[] ballXVnew = new double[b];
-				double[] ballYVnew = new double[b];
-				for(int i = 0; i < b - 1; i++) {
-					ballXnew[i] = bx[i];
-					ballYnew[i] = bY[i];
-					ballXVnew[i] = bxv[i];
-					ballYVnew[i] = bYv[i];
+			// Add new ball every difficultyInterval milliseconds
+			if(now > state.difficultyTimer + difficultyInterval) {
+				state.ballCount++;
+				double[] newBallX = new double[state.ballCount];
+				double[] newBallY = new double[state.ballCount];
+				double[] newBallXVelocity = new double[state.ballCount];
+				double[] newBallYVelocity = new double[state.ballCount];
+				for(int i = 0; i < state.ballCount - 1; i++) {
+					newBallX[i] = state.ballX[i];
+					newBallY[i] = state.ballY[i];
+					newBallXVelocity[i] = state.ballXVelocity[i];
+					newBallYVelocity[i] = state.ballYVelocity[i];
 				}
-				ballXnew[b-1] = Math.random();
-				ballYnew[b-1] = Math.random();
-				ballXVnew[b-1] = Math.random() * (uv - lv) + lv;
-				ballYVnew[b-1] = Math.random() * (uv - lv) + lv;
-				bx = ballXnew;
-				bY = ballYnew;
-				bxv = ballXVnew;
-				bYv = ballYVnew;
-				dt = now;
+				newBallX[state.ballCount-1] = Math.random();
+				newBallY[state.ballCount-1] = Math.random();
+				newBallXVelocity[state.ballCount-1] = Math.random() * (upperVelocity - lowerVelocity) + lowerVelocity;
+				newBallYVelocity[state.ballCount-1] = Math.random() * (upperVelocity - lowerVelocity) + lowerVelocity;
+				state.ballX = newBallX;
+				state.ballY = newBallY;
+				state.ballXVelocity = newBallXVelocity;
+				state.ballYVelocity = newBallYVelocity;
+				state.difficultyTimer = now;
 			}
+
+			// Drawing
 			StdDraw.setPenColor(Color.red);
-			for(int i = 0; i < b; i++) {
-				StdDraw.filledCircle(bx[i], bY[i], r);
+			for(int i = 0; i < state.ballCount; i++) {
+				StdDraw.filledCircle(state.ballX[i], state.ballY[i], radius);
 			}
 			
 			StdDraw.setPenColor(Color.black);
-			StdDraw.filledCircle(px, py, r);
-			StdDraw.text(0.5, 0.1, "Score: " + s + " High Score: " + hs);
+			StdDraw.filledCircle(state.playerX, state.playerY, radius);
+			StdDraw.text(0.5, 0.1, "Score: " + state.score + " High Score: " + state.highScore);
 			
 			StdDraw.show();
-			StdDraw.pause(10);
+			StdDraw.pause(pauseInterval);
 			
 		}
 	}
