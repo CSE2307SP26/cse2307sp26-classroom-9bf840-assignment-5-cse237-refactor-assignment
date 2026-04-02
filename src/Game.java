@@ -5,42 +5,41 @@ import edu.princeton.cs.introcs.StdDraw;
 
 public class Game {
 
-	public static void main(String[] args) {
-		double lv = 0.005;
-		double uv = 0.01;
-		int b = 3;
-		double r = 0.025;
-		int s = 0;
-		int hs = 0;
-		double px = 0.5;
-		double py = 0.5;
-		double ps = 0.01;
-		double[] bx = new double[b];
-		double[] bY = new double[b];
-		double[] bxv = new double[b];
-		double[] bYv = new double[b];
+	public static void runGame() {
+		double lowerLimitRandom = 0.005; // lower value of random
+		double upperLimitRandom = 0.01; // upper value of random
+		int enemyCount = 3; //enemy ball count
+		int score = 0; //score
+		int highScore = 0; //high score
+		double xPosition = 0.5; //starting position
+		double yPosition = 0.5; //starting position
+		double positionIncrement = 0.01; //increment
+
+		PlayerBall player = new PlayerBall(xPosition, yPosition, positionIncrement, positionIncrement);
+
+		EnemyBall[] enemies = new EnemyBall[enemyCount];
 		
-		for(int i = 0; i < b; i++) {
-			bx[i] = Math.random();
-			bY[i] = Math.random();
-			bxv[i] = Math.random() * (uv - lv) + lv;
-			bYv[i] = Math.random() * (uv - lv) + lv;
+		for(int i = 0; i < enemyCount; i++) {
+			enemies[i].setXPosition(Math.random());
+			enemies[i].setYPosition(Math.random());
+			enemies[i].setXPositionIncrement(Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom);
+			enemies[i].setYPositionIncrement(Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom);
 		}
 		
 		StdDraw.enableDoubleBuffering();
 		
-		long st = System.currentTimeMillis();
-		long dt = System.currentTimeMillis();
+		long scoreTime = System.currentTimeMillis(); //start time
+		long addBallTime = System.currentTimeMillis(); //time to add ball
 		
 		while (true) {
 			
 			StdDraw.clear();
-			boolean c = false;
-			for(int i = 0; i < b; i++) {
+			boolean c = false; //collision flag
+			for(int i = 0; i < enemyCount; i++) {
 				
 			
-				bx[i] = bx[i] + bxv[i];
-				bY[i] = bY[i] + bYv[i];
+				enemies[i].setXPosition(enemies[i].getXPosition() + enemies[i].getXPositionIncrement());
+				enemies[i].setYPosition(enemies[i].getYPosition() + enemies[i].getYPositionIncrement());
 				if(bx[i] + r > 1 || bx[i] - r < 0) { 
 					bxv[i] = -bxv[i];
 				}
@@ -57,9 +56,9 @@ public class Game {
 					}
 				}
 				
-				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2));
+				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2)); // distance between center points
 				if(d < 2 * r) {
-					c = true;
+					c = true; // if collision
 				}
 			}
 			
@@ -68,8 +67,8 @@ public class Game {
 				for(int i = 0; i < b; i++) {
 					bx[i] = Math.random();
 					bY[i] = Math.random();
-					bxv[i] = Math.random() * (uv - lv) + lv;
-					bYv[i] = Math.random() * (uv - lv) + lv;
+					bxv[i] = Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom;
+					bYv[i] = Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom;
 					s = 0;
 					st = System.currentTimeMillis();
 					dt = System.currentTimeMillis();
@@ -115,7 +114,7 @@ public class Game {
 				st = now;
 			}
 			
-			if(now > dt + 10000) {
+			if(now > dt + 10000) { //add new ball
 				b++;
 				double[] ballXnew = new double[b];
 				double[] ballYnew = new double[b];
@@ -129,8 +128,8 @@ public class Game {
 				}
 				ballXnew[b-1] = Math.random();
 				ballYnew[b-1] = Math.random();
-				ballXVnew[b-1] = Math.random() * (uv - lv) + lv;
-				ballYVnew[b-1] = Math.random() * (uv - lv) + lv;
+				ballXVnew[b-1] = Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom;
+				ballYVnew[b-1] = Math.random() * (upperLimitRandom - lowerLimitRandom) + lowerLimitRandom;
 				bx = ballXnew;
 				bY = ballYnew;
 				bxv = ballXVnew;
@@ -150,5 +149,8 @@ public class Game {
 			StdDraw.pause(10);
 			
 		}
+	}
+	public static void main(String[] args) {
+		runGame();
 	}
 }
