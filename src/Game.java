@@ -41,8 +41,31 @@ public class Game {
 			if (playerCollidedWithBall()) {
 				resetGame();
 			}
-			handlePlayerMovement();
-			keepPlayerInBounds();
+			if (StdDraw.isKeyPressed(KeyEvent.VK_W)) {
+				playerY += PLAYER_SPEED;
+			}
+			if (StdDraw.isKeyPressed(KeyEvent.VK_S)) {
+				playerY -= PLAYER_SPEED;
+			}
+			if (StdDraw.isKeyPressed(KeyEvent.VK_A)) {
+				playerX -= PLAYER_SPEED;
+			}
+			if (StdDraw.isKeyPressed(KeyEvent.VK_D)) {
+				playerX += PLAYER_SPEED;
+			}
+
+			if (playerX > 1) {
+				playerX = 1;
+			}
+			if (playerX < 0) {
+				playerX = 0;
+			}
+			if (playerY > 1) {
+				playerY = 1;
+			}
+			if (playerY < 0) {
+				playerY = 0;
+			}
 			updateScore();
 			addBallWhenNeeded();
 			drawGame();
@@ -62,11 +85,7 @@ public class Game {
 		playerY = PLAYER_START_Y;
 		scoreTimer = System.currentTimeMillis();
 		difficultyTimer = scoreTimer;
-		initializeBalls(0, ballCount);
-	}
-
-	private static void initializeBalls(int startIndex, int endIndex) {
-		for (int i = startIndex; i < endIndex; i++) {
+		for (int i = 0; i < ballCount; i++) {
 			ballX[i] = Math.random();
 			ballY[i] = Math.random();
 			ballVelocityX[i] = randomVelocity();
@@ -82,36 +101,23 @@ public class Game {
 		for (int i = 0; i < ballCount; i++) {
 			ballX[i] += ballVelocityX[i];
 			ballY[i] += ballVelocityY[i];
-			bounceBallOffWalls(i);
-			handleBallCollisions(i);
-		}
-	}
-
-	private static void bounceBallOffWalls(int ballIndex) {
-		if (ballX[ballIndex] + RADIUS > 1 || ballX[ballIndex] - RADIUS < 0) {
-			ballVelocityX[ballIndex] = -ballVelocityX[ballIndex];
-		}
-		if (ballY[ballIndex] + RADIUS > 1 || ballY[ballIndex] - RADIUS < 0) {
-			ballVelocityY[ballIndex] = -ballVelocityY[ballIndex];
-		}
-	}
-
-	private static void handleBallCollisions(int currentBallIndex) {
-		for (int otherBallIndex = 0; otherBallIndex < ballCount; otherBallIndex++) {
-			if (currentBallIndex == otherBallIndex) {
-				continue;
+			if (ballX[i] + RADIUS > 1 || ballX[i] - RADIUS < 0) {
+				ballVelocityX[i] = -ballVelocityX[i];
+			}
+			if (ballY[i] + RADIUS > 1 || ballY[i] - RADIUS < 0) {
+				ballVelocityY[i] = -ballVelocityY[i];
 			}
 
-			double distance = calculateDistance(
-				ballX[currentBallIndex],
-				ballY[currentBallIndex],
-				ballX[otherBallIndex],
-				ballY[otherBallIndex]
-			);
+			for (int j = 0; j < ballCount; j++) {
+				if (i == j) {
+					continue;
+				}
 
-			if (distance < 2 * RADIUS) {
-				ballVelocityX[currentBallIndex] = -ballVelocityX[currentBallIndex];
-				ballVelocityY[currentBallIndex] = -ballVelocityY[currentBallIndex];
+				double distance = calculateDistance(ballX[i], ballY[i], ballX[j], ballY[j]);
+				if (distance < 2 * RADIUS) {
+					ballVelocityX[i] = -ballVelocityX[i];
+					ballVelocityY[i] = -ballVelocityY[i];
+				}
 			}
 		}
 	}
@@ -128,36 +134,6 @@ public class Game {
 
 	private static double calculateDistance(double x1, double y1, double x2, double y2) {
 		return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
-	}
-
-	private static void handlePlayerMovement() {
-		if (StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-			playerY += PLAYER_SPEED;
-		}
-		if (StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-			playerY -= PLAYER_SPEED;
-		}
-		if (StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-			playerX -= PLAYER_SPEED;
-		}
-		if (StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-			playerX += PLAYER_SPEED;
-		}
-	}
-
-	private static void keepPlayerInBounds() {
-		if (playerX > 1) {
-			playerX = 1;
-		}
-		if (playerX < 0) {
-			playerX = 0;
-		}
-		if (playerY > 1) {
-			playerY = 1;
-		}
-		if (playerY < 0) {
-			playerY = 0;
-		}
 	}
 
 	private static void updateScore() {
@@ -179,12 +155,6 @@ public class Game {
 
 		int previousBallCount = ballCount;
 		ballCount++;
-		expandBallArrays(previousBallCount);
-		initializeBalls(previousBallCount, ballCount);
-		difficultyTimer = currentTime;
-	}
-
-	private static void expandBallArrays(int previousBallCount) {
 		double[] newBallX = new double[ballCount];
 		double[] newBallY = new double[ballCount];
 		double[] newBallVelocityX = new double[ballCount];
@@ -201,6 +171,13 @@ public class Game {
 		ballY = newBallY;
 		ballVelocityX = newBallVelocityX;
 		ballVelocityY = newBallVelocityY;
+		for (int i = previousBallCount; i < ballCount; i++) {
+			ballX[i] = Math.random();
+			ballY[i] = Math.random();
+			ballVelocityX[i] = randomVelocity();
+			ballVelocityY[i] = randomVelocity();
+		}
+		difficultyTimer = currentTime;
 	}
 
 	private static void drawGame() {
