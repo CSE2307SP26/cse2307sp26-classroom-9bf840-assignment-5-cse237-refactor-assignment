@@ -5,27 +5,27 @@ public class Player {
     double xPosition;
     double yPosition;
     double radius;
-    double speed;
+    double playerSpeed;
 
     public Player(double xPosition, double yPosition, double radius, double playerSpeed) {
         this.xPosition = xPosition;
         this.yPosition = yPosition;
         this.radius = radius;
-        this.speed = playerSpeed;
+        this.playerSpeed = playerSpeed;
     }
 
     public void pressesKey() {
         if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-			yPosition = yPosition + speed;
+			yPosition = yPosition + playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-				yPosition = yPosition - speed;
+				yPosition = yPosition - playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-				xPosition = xPosition - speed;
+				xPosition = xPosition - playerSpeed;
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-				xPosition = xPosition + speed;
+				xPosition = xPosition + playerSpeed;
 			}
         stayOnScreen();
 
