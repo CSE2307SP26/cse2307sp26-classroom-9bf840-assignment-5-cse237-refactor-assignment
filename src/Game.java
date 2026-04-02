@@ -1,3 +1,4 @@
+
 import java.awt.Color;
 import java.awt.event.KeyEvent;
 
@@ -5,150 +6,167 @@ import edu.princeton.cs.introcs.StdDraw;
 
 public class Game {
 
+	// helper method for distance
+	public static double distance(double x1, double y1, double x2, double y2) {
+		return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
+	}
+
 	public static void main(String[] args) {
-		double lv = 0.005;
-		double uv = 0.01;
-		int b = 3;
-		double r = 0.025;
-		int s = 0;
-		int hs = 0;
-		double px = 0.5;
-		double py = 0.5;
-		double ps = 0.01;
-		double[] bx = new double[b];
-		double[] bY = new double[b];
-		double[] bxv = new double[b];
-		double[] bYv = new double[b];
-		
-		for(int i = 0; i < b; i++) {
-			bx[i] = Math.random();
-			bY[i] = Math.random();
-			bxv[i] = Math.random() * (uv - lv) + lv;
-			bYv[i] = Math.random() * (uv - lv) + lv;
+		//renamed all variable
+		double minSpeed = 0.005;
+		double maxSpeed = 0.01;
+		int ballCount = 3;
+		double ballRadius = 0.025;
+		int score = 0;
+		int highScore = 0;
+		double playerX = 0.5;
+		double playerY = 0.5;
+		double playerSpeed = 0.01;
+
+		double[] ballX = new double[ballCount];
+		double[] ballY = new double[ballCount];
+		double[] ballXV = new double[ballCount];
+		double[] ballYV = new double[ballCount];
+
+		for (int i = 0; i < ballCount; i++) {
+			ballX[i] = Math.random();
+			ballY[i] = Math.random();
+			ballXV[i] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+			ballYV[i] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
 		}
-		
+
 		StdDraw.enableDoubleBuffering();
-		
-		long st = System.currentTimeMillis();
-		long dt = System.currentTimeMillis();
-		
+
+		long scoreTimer = System.currentTimeMillis();
+		long difficultyTimer = System.currentTimeMillis();
+
 		while (true) {
-			
 			StdDraw.clear();
-			boolean c = false;
-			for(int i = 0; i < b; i++) {
-				
-			
-				bx[i] = bx[i] + bxv[i];
-				bY[i] = bY[i] + bYv[i];
-				if(bx[i] + r > 1 || bx[i] - r < 0) { 
-					bxv[i] = -bxv[i];
+			boolean collision = false;
+
+			for (int i = 0; i < ballCount; i++) {
+				ballX[i] = ballX[i] + ballXV[i];
+				ballY[i] = ballY[i] + ballYV[i];
+
+				if (ballX[i] + ballRadius > 1 || ballX[i] - ballRadius < 0) {
+					ballXV[i] = -ballXV[i];
 				}
-				if(bY[i] + r > 1 || bY[i] - r < 0) { 
-					bYv[i] = -bYv[i];
+				if (ballY[i] + ballRadius > 1 || ballY[i] - ballRadius < 0) {
+					ballYV[i] = -ballYV[i];
 				}
-				for(int j = 0; j < b; j++) {
-					if(i != j) {
-						double d = Math.sqrt(Math.pow(bx[i] - bx[j], 2) + Math.pow(bY[i] - bY[j], 2));
-						if(d < 2 * r) {
-							bxv[i] = -bxv[i];
-							bYv[i] = -bYv[i];
+
+				for (int j = 0; j < ballCount; j++) {
+					if (i != j) {
+						double d = distance(ballX[i], ballY[i], ballX[j], ballY[j]);
+						if (d < 2 * ballRadius) {
+							ballXV[i] = -ballXV[i];
+							ballYV[i] = -ballYV[i];
 						}
 					}
 				}
-				
-				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2));
-				if(d < 2 * r) {
-					c = true;
+
+				double d = distance(ballX[i], ballY[i], playerX, playerY);
+				if (d < 2 * ballRadius) {
+					collision = true;
 				}
 			}
-			
-			if(c) {
-				b = 3;
-				for(int i = 0; i < b; i++) {
-					bx[i] = Math.random();
-					bY[i] = Math.random();
-					bxv[i] = Math.random() * (uv - lv) + lv;
-					bYv[i] = Math.random() * (uv - lv) + lv;
-					s = 0;
-					st = System.currentTimeMillis();
-					dt = System.currentTimeMillis();
-					px = 0.5;
-					py = 0.5;
+
+			if (collision) {
+				ballCount = 3;
+				ballX = new double[ballCount];
+				ballY = new double[ballCount];
+				ballXV = new double[ballCount];
+				ballYV = new double[ballCount];
+
+				for (int i = 0; i < ballCount; i++) {
+					ballX[i] = Math.random();
+					ballY[i] = Math.random();
+					ballXV[i] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+					ballYV[i] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
 				}
-				
-				
+
+				score = 0;
+				scoreTimer = System.currentTimeMillis();
+				difficultyTimer = System.currentTimeMillis();
+				playerX = 0.5;
+				playerY = 0.5;
 			}
-			
-			if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-				py = py + ps;
+
+			if (StdDraw.isKeyPressed(KeyEvent.VK_W)) {
+				playerY = playerY + playerSpeed;
 			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-				py = py - ps;
+			if (StdDraw.isKeyPressed(KeyEvent.VK_S)) {
+				playerY = playerY - playerSpeed;
 			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-				px = px - ps;
+			if (StdDraw.isKeyPressed(KeyEvent.VK_A)) {
+				playerX = playerX - playerSpeed;
 			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-				px = px + ps;
+			if (StdDraw.isKeyPressed(KeyEvent.VK_D)) {
+				playerX = playerX + playerSpeed;
 			}
-			
-			if(px > 1) {
-				px = 1;
+
+			if (playerX > 1) {
+				playerX = 1;
 			}
-			if(px < 0) {
-				px = 0;
+			if (playerX < 0) {
+				playerX = 0;
 			}
-			if(py > 1) {
-				py = 1;
+			if (playerY > 1) {
+				playerY = 1;
 			}
-			if(py < 0) {
-				py = 0;
+			if (playerY < 0) {
+				playerY = 0;
 			}
-			
+
 			long now = System.currentTimeMillis();
-			if(now > st + 1000) {
-				s++;
-				if(s > hs) {
-					hs = s;
+
+			if (now > scoreTimer + 1000) {
+				score++;
+				if (score > highScore) {
+					highScore = score;
 				}
-				st = now;
+				scoreTimer = now;
 			}
-			
-			if(now > dt + 10000) {
-				b++;
-				double[] ballXnew = new double[b];
-				double[] ballYnew = new double[b];
-				double[] ballXVnew = new double[b];
-				double[] ballYVnew = new double[b];
-				for(int i = 0; i < b - 1; i++) {
-					ballXnew[i] = bx[i];
-					ballYnew[i] = bY[i];
-					ballXVnew[i] = bxv[i];
-					ballYVnew[i] = bYv[i];
+
+			if (now > difficultyTimer + 10000) {
+				ballCount++;
+
+				double[] ballXnew = new double[ballCount];
+				double[] ballYnew = new double[ballCount];
+				double[] ballXVnew = new double[ballCount];
+				double[] ballYVnew = new double[ballCount];
+
+				for (int i = 0; i < ballCount - 1; i++) {
+					ballXnew[i] = ballX[i];
+					ballYnew[i] = ballY[i];
+					ballXVnew[i] = ballXV[i];
+					ballYVnew[i] = ballYV[i];
 				}
-				ballXnew[b-1] = Math.random();
-				ballYnew[b-1] = Math.random();
-				ballXVnew[b-1] = Math.random() * (uv - lv) + lv;
-				ballYVnew[b-1] = Math.random() * (uv - lv) + lv;
-				bx = ballXnew;
-				bY = ballYnew;
-				bxv = ballXVnew;
-				bYv = ballYVnew;
-				dt = now;
+
+				ballXnew[ballCount - 1] = Math.random();
+				ballYnew[ballCount - 1] = Math.random();
+				ballXVnew[ballCount - 1] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+				ballYVnew[ballCount - 1] = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+
+				ballX = ballXnew;
+				ballY = ballYnew;
+				ballXV = ballXVnew;
+				ballYV = ballYVnew;
+
+				difficultyTimer = now;
 			}
+
 			StdDraw.setPenColor(Color.red);
-			for(int i = 0; i < b; i++) {
-				StdDraw.filledCircle(bx[i], bY[i], r);
+			for (int i = 0; i < ballCount; i++) {
+				StdDraw.filledCircle(ballX[i], ballY[i], ballRadius);
 			}
-			
+
 			StdDraw.setPenColor(Color.black);
-			StdDraw.filledCircle(px, py, r);
-			StdDraw.text(0.5, 0.1, "Score: " + s + " High Score: " + hs);
-			
+			StdDraw.filledCircle(playerX, playerY, ballRadius);
+			StdDraw.text(0.5, 0.1, "Score: " + score + " High Score: " + highScore);
+
 			StdDraw.show();
 			StdDraw.pause(10);
-			
 		}
 	}
 }
