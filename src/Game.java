@@ -167,6 +167,7 @@ public class Game {
 
 			StdDraw.show();
 			StdDraw.pause(10);
+			//
 		}
 	}
 }
